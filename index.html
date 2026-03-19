@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tebak Angka Gemas ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #fff5f5 0%, #f0f4ff 100%);
+            overflow: hidden;
+        }
+
+        .game-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 35px;
+            box-shadow: 0 20px 40px rgba(255, 182, 193, 0.25);
+            text-align: center;
+            max-width: 380px;
+            width: 90%;
+            border: 5px solid #ffdeeb;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 { color: #ff85a2; margin-bottom: 5px; font-size: 1.8rem; }
+        p { color: #888; line-height: 1.5; font-size: 0.95rem; }
+
+        .icon { font-size: 3.5rem; margin-bottom: 10px; display: block; }
+
+        .input-group {
+            margin: 25px 0;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        input {
+            width: 90px;
+            padding: 15px;
+            border: 3px solid #ffdeeb;
+            border-radius: 20px;
+            outline: none;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ff85a2;
+            transition: 0.3s;
+        }
+
+        input:focus { border-color: #ff85a2; background-color: #fff9fb; }
+
+        button {
+            padding: 10px 25px;
+            background: #ff85a2;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 133, 162, 0.3);
+        }
+
+        button:hover { transform: translateY(-3px); background: #ff6b8d; }
+        button:active { transform: translateY(0); }
+
+        #message {
+            font-weight: 700;
+            min-height: 60px;
+            margin-top: 15px;
+            color: #777;
+            padding: 0 10px;
+        }
+
+        .reset-btn {
+            display: none;
+            margin: 20px auto 0;
+            background: #a2d2ff;
+            box-shadow: 0 5px 15px rgba(162, 210, 255, 0.4);
+        }
+
+        .footer-credit {
+            position: fixed;
+            bottom: 20px;
+            right: 30px;
+            font-size: 1.2rem;
+            color: #ffb6c1;
+            font-weight: bold;
+            letter-spacing: 1px;
+            opacity: 0.8;
+        }
+
+        /* Animasi mengapung pelan */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .game-card { animation: float 4s ease-in-out infinite; }
+    </style>
+</head>
+<body>
+
+    <div class="game-card">
+        <span class="icon">🌸</span>
+        <h1>Tebak Angka</h1>
+        <p>Aku punya angka <b>1-100</b> di kepalaku.<br>Coba tebak kalau kamu jago!</p>
+        
+        <div class="input-group">
+            <input type="number" id="guessInput" placeholder="??" min="1" max="100">
+            <button onclick="checkGuess()">Tebak!</button>
+        </div>
+        
+        <p id="message">Lagi nunggu tebakan kamu nih.. ✨</p>
+        <button id="resetBtn" class="reset-btn" onclick="resetGame()">Main Lagi Yuk! ☁️</button>
+    </div>
+
+    <div class="footer-credit">—kiaaà</div>
+
+    <script>
+        let targetNumber = Math.floor(Math.random() * 100) + 1;
+        let attempts = 0;
+
+        const kalimatCentil = [
+            "Ihh kok pinter banget sih? Jadi makin sayang.. 🥰",
+            "Tuh kan bener! Feeling kita emang sefrekuensi deh.. ✨",
+            "Gila ya, kamu dukun apa gimana? Kok langsung bener! 💅",
+            "Pantesan menang, orang yang main keren begini.. 😎🌸",
+            "Aduhh, jangan pinter-pinter dong, nanti aku makin naksir! 🎀",
+            "Hoki apa emang jago? Tapi gapapa, kamu tetep gemesin! 🍬",
+            "Ciee bener! Mau hadiah apa nih dari aku? 🎁✨"
+        ];
+
+        function checkGuess() {
+            const input = document.getElementById('guessInput');
+            const message = document.getElementById('message');
+            const resetBtn = document.getElementById('resetBtn');
+            const guess = parseInt(input.value);
+
+            if (isNaN(guess) || guess < 1 || guess > 100) {
+                message.innerText = "Ih, masukkan angka 1-100 ya! Gak boleh nakal.. 🙄";
+                message.style.color = "#ffb6c1";
+                return;
+            }
+
+            attempts++;
+
+            if (guess === targetNumber) {
+                const randomCentil = kalimatCentil[Math.floor(Math.random() * kalimatCentil.length)];
+                message.innerHTML = `<span style="color:#ff6b8d">${randomCentil}</span><br><small>Angkanya emang ${targetNumber}! (Cuma ${attempts}x coba)</small>`;
+                resetBtn.style.display = "block";
+                
+                // Efek Konfeti Mewah
+                confetti({
+                    particleCount: 150,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#ffb6c1', '#ff85a2', '#a2d2ff']
+                });
+            } else if (guess > targetNumber) {
+                message.innerText = "Kegedean tuh! Turunin dikit kaya gengsi kamu.. 📉";
+                message.style.color = "#ff85a2";
+            } else {
+                message.innerText = "Kekecilan! Naikin lagi biar tinggi kaya harapan aku.. 📈";
+                message.style.color = "#8db5ff";
+            }
+            
+            input.value = "";
+            input.focus();
+        }
+
+        function resetGame() {
+            targetNumber = Math.floor(Math.random() * 100) + 1;
+            attempts = 0;
+            document.getElementById('message').innerText = "Ayo mulai lagi, manis! 🎈";
+            document.getElementById('message').style.color = "#777";
+            document.getElementById('resetBtn').style.display = "none";
+            document.getElementById('guessInput').focus();
+        }
+    </script>
+</body>
+</html>
